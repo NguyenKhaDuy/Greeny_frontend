@@ -2,7 +2,7 @@ import React from "react";
 import { TextInput, StyleSheet } from "react-native";
 
 export default function LoginInput(props) {
-  return <TextInput {...props} style={styles.input} />;
+  return <TextInput style={styles.input} {...props} />;
 }
 
 const styles = StyleSheet.create({

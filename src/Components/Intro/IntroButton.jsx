@@ -1,70 +1,50 @@
 import React from "react";
-import { View, Text, StyleSheet } from "react-native";
+import { View, Text, StyleSheet, Pressable } from "react-native";
 
 export function NextButton() {
   return (
-    <View style={styles.primaryBtn}>
-      <Text style={styles.primaryText}>Next</Text>
+    <View style={styles.btn}>
+      <Text style={styles.text}>Next</Text>
     </View>
   );
 }
 
 export function DoneButton() {
   return (
-    <View style={styles.primaryBtn}>
-      <Text style={styles.primaryText}>Start</Text>
+    <View style={styles.btn}>
+      <Text style={styles.text}>Start</Text>
     </View>
   );
 }
 
 export function SkipButton() {
   return (
-    <View style={styles.skipBtn}>
+    <View style={styles.skip}>
       <Text style={styles.skipText}>Skip</Text>
     </View>
   );
 }
 
 const styles = StyleSheet.create({
-  primaryBtn: {
-    backgroundColor: "#1B5E20",
-    paddingVertical: 12,
-    paddingHorizontal: 26,
-    borderRadius: 30,
-
-    alignItems: "center",
-    justifyContent: "center",
-
-    shadowColor: "#000",
-    shadowOpacity: 0.2,
-    shadowRadius: 10,
-    shadowOffset: { width: 0, height: 6 },
-    elevation: 6,
+  btn: {
+    backgroundColor: "#2E7D32",
+    paddingHorizontal: 22,
+    paddingVertical: 10,
+    borderRadius: 25,
   },
 
-  primaryText: {
+  text: {
     color: "#fff",
-    fontSize: 14,
     fontWeight: "700",
-    letterSpacing: 0.5,
   },
 
-  skipBtn: {
-    paddingVertical: 8,
-    paddingHorizontal: 16,
-    borderRadius: 20,
-
-    backgroundColor: "rgba(255,255,255,0.12)",
-    borderWidth: 1,
-    borderColor: "rgba(255,255,255,0.25)",
-
-    alignSelf: "center",
+  skip: {
+    paddingHorizontal: 10,
+    marginTop: 12,
   },
 
   skipText: {
-    color: "rgba(255,255,255,0.85)",
-    fontSize: 13,
+    color: "#fff",
     fontWeight: "600",
-    letterSpacing: 0.3,
   },
 });

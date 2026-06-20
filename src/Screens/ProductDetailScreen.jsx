@@ -11,13 +11,15 @@ import {
 import { SafeAreaView } from "react-native-safe-area-context";
 import { Ionicons } from "@expo/vector-icons";
 import { useNavigation } from "@react-navigation/native";
+import ProductReview from "../Components/Product/ProductReview";
 
 export default function ProductDetailScreen() {
   const [qty, setQty] = useState(1);
   const [activeImage, setActiveImage] = useState(0);
   const [selectedSize, setSelectedSize] = useState("M");
   const [selectedType, setSelectedType] = useState("Organic");
-const navigation = useNavigation();
+
+  const navigation = useNavigation();
   const product = {
     name: "Organic Avocado",
     price: 4.5,
@@ -30,6 +32,20 @@ const navigation = useNavigation();
     ],
     sizes: ["S", "M", "L"],
     types: ["Organic", "Normal", "Premium"],
+    reviews: [
+      {
+        name: "John Doe",
+        rating: 5,
+        comment: "Very fresh and tasty avocado! Will buy again.",
+        avatar: "https://i.pravatar.cc/150?img=1",
+      },
+      {
+        name: "Anna",
+        rating: 4,
+        comment: "Good quality but a bit small.",
+        avatar: "https://i.pravatar.cc/150?img=5",
+      },
+    ],
   };
 
   return (
@@ -164,6 +180,8 @@ const navigation = useNavigation();
               </TouchableOpacity>
             </View>
           </View>
+
+          <ProductReview reviews={product.reviews} />
         </View>
       </ScrollView>
 

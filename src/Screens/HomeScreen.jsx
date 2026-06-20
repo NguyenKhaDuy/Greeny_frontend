@@ -3,7 +3,7 @@ import { View, ScrollView, StyleSheet } from "react-native";
 
 import HomeHeader from "../Components/Home/HomeHeader";
 import SearchBar from "../Components/Home/SearchBar";
-import ActionCard from "../Components/Home/ActionCard";
+import CategoryCard from "../Components/Home/CategoryCard";
 import FeatureCard from "../Components/Home/FeatureCard";
 import ListItem from "../Components/Home/ListItem";
 
@@ -15,11 +15,33 @@ export default function HomeScreen() {
 
         <SearchBar />
 
-        <Section title="Quick Actions">
+        <Section title="Categories">
           <View style={styles.row}>
-            <ActionCard icon="leaf" title="Product" />
-            <ActionCard icon="sparkles" title="Green AI" />
-            <ActionCard icon="notifications" title="Notify" />
+            <CategoryCard
+              icon="leaf-outline"
+              title="Vegetables"
+              onPress={() => navigation.navigate("Product")}
+            />
+
+            <CategoryCard
+              icon="nutrition-outline"
+              title="Fruits"
+              onPress={() => navigation.navigate("Category", { type: "fruit" })}
+            />
+
+            <CategoryCard
+              icon="fish-outline"
+              title="Seafood"
+              onPress={() =>
+                navigation.navigate("Category", { type: "seafood" })
+              }
+            />
+
+            <CategoryCard
+              icon="restaurant-outline"
+              title="Meat"
+              onPress={() => navigation.navigate("Category", { type: "meat" })}
+            />
           </View>
         </Section>
 

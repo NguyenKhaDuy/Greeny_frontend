@@ -1,8 +1,10 @@
 import React from "react";
 import { View, Text, TouchableOpacity, StyleSheet } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
+import { useNavigation } from "@react-navigation/native";
 
 export default function OrderSummary({ cart, total }) {
+  const navigation = useNavigation();
   return (
     <View style={styles.summary}>
       <Text style={styles.title}>Order Summary</Text>
@@ -18,7 +20,10 @@ export default function OrderSummary({ cart, total }) {
         <Text style={styles.totalValue}>${total}</Text>
       </View>
 
-      <TouchableOpacity style={styles.btn}>
+      <TouchableOpacity
+        style={styles.btn}
+        onPress={() => navigation.navigate("Checkout")}
+      >
         <Ionicons name="card-outline" color="#fff" size={18} />
         <Text style={styles.btnText}>Checkout</Text>
       </TouchableOpacity>

@@ -1,9 +1,10 @@
 import React from "react";
 import { View, StyleSheet, StatusBar, ImageBackground } from "react-native";
 import AppIntroSlider from "react-native-app-intro-slider";
-
+import AsyncStorage from "@react-native-async-storage/async-storage";
 import LogoSlide from "../Components/Intro/LogoSlide";
 import ContentSlide from "../Components/Intro/ContentSlide";
+
 import {
   NextButton,
   DoneButton,
@@ -13,6 +14,7 @@ import {
 import bg1 from "../../assets/bg1.jpg";
 import bg2 from "../../assets/bg2.jpg";
 import bg3 from "../../assets/bg3.jpg";
+
 
 const bgPlants = {
   1: bg1,
@@ -41,7 +43,18 @@ const slides = [
   },
 ];
 
+
 export default function IntroScreen({ navigation }) {
+  const onDone = async () => {
+    await AsyncStorage.setItem("hasSeenIntro", "true");
+    navigation.replace("Login");
+  };
+
+  const onSkip = async () => {
+    await AsyncStorage.setItem("hasSeenIntro", "true");
+    navigation.replace("Login");
+  };
+
   const renderItem = ({ item }) => {
     const bgImage = bgPlants[item.key];
 
@@ -65,8 +78,8 @@ export default function IntroScreen({ navigation }) {
     <AppIntroSlider
       data={slides}
       renderItem={renderItem}
-      onDone={() => navigation.replace("Login")}
-      onSkip={() => navigation.replace("Login")}
+      onDone={onDone}
+      onSkip={onSkip}
       showSkipButton
       renderNextButton={NextButton}
       renderDoneButton={DoneButton}

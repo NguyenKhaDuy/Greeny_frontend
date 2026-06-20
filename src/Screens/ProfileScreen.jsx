@@ -6,7 +6,7 @@ import ProfileStats from "../Components/Profile/ProfileStats";
 import ProfileMenu from "../Components/Profile/ProfileMenu";
 import LogoutButton from "../Components/Profile/LogoutButton";
 
-export default function ProfileScreen() {
+export default function ProfileScreen({ navigation }) {
   return (
     <ScrollView
       style={{ flex: 1, backgroundColor: "#F4F6F8" }}
@@ -15,7 +15,7 @@ export default function ProfileScreen() {
       <ProfileHeader />
       <ProfileStats />
       <ProfileMenu />
-      <LogoutButton />
+      <LogoutButton navigation={navigation} />
     </ScrollView>
   );
 }
