@@ -1,4 +1,6 @@
-import React from "react";
+import React, { useCallback, useEffect, useState } from "react";
+import axios from "axios";
+import AsyncStorage from "@react-native-async-storage/async-storage";
 import { createBottomTabNavigator } from "@react-navigation/bottom-tabs";
 import { View, Text, StyleSheet, Pressable } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
@@ -7,28 +9,53 @@ import ProductScreen from "../Screens/ProductScreen";
 import GreenyAI from "../Screens/GreenyAIScreen";
 import CartScreen from "../Screens/CartScreen";
 import ProfileScreen from "../Screens/ProfileScreen";
+import { useCart } from "../Contexts/CartContext";
+import { useFocusEffect } from "@react-navigation/core";
 
 const Tab = createBottomTabNavigator();
 
-// ===== SCREENS =====
-const Screen = ({ title }) => (
-  <View style={{ flex: 1, justifyContent: "center", alignItems: "center" }}>
-    <Text>{title}</Text>
-  </View>
-);
 
-// const Home = () => <Screen title="Home" />;
-// const Product = () => <Screen title="Product" />;
-// const AI = () => <Screen title="Green AI" />;
-// const Cart = () => <Screen title="Cart" />;
-// const Profile = () => <Screen title="Profile" />;
-
-// ===== CUSTOM TAB BAR (QUAN TRỌNG NHẤT) =====
 function CustomTabBar({ state, descriptors, navigation }) {
+  const [cartCount, setCartCount] = useState(0);
+
+  // ================= FETCH CART COUNT =================
+  const fetchCartCount = async () => {
+    try {
+      const token = await AsyncStorage.getItem("token");
+
+      const res = await axios.get("http://10.0.2.2:8080/api/user/cart", {
+        headers: {
+          Authorization: token ? `Bearer ${token}` : "",
+        },
+      });
+
+     setCartCount(res.data?.items?.length || 0);
+    } catch (err) {
+      console.log("Cart badge error:", err.message);
+      setCartCount(0);
+    }
+  };
+
+  // ================= FIRST LOAD ================
+
+  useFocusEffect(
+     useCallback(() => {
+       fetchCartCount();
+     }, []),
+   );
+
+  // ================= AUTO REFRESH WHEN TAB CHANGES =================
+  useEffect(() => {
+    const unsubscribe = navigation.addListener("state", () => {
+      fetchCartCount();
+    });
+
+    return unsubscribe;
+  }, [navigation]);
+
   return (
     <View style={styles.tabBar}>
       {state.routes.map((route, index) => {
-        const { options } = descriptors[route.key];
         const isFocused = state.index === index;
 
         const onPress = () => {
@@ -40,9 +67,13 @@ function CustomTabBar({ state, descriptors, navigation }) {
           if (!isFocused && !event.defaultPrevented) {
             navigation.navigate(route.name);
           }
+
+          if (route.name === "Cart") {
+            fetchCartCount(); // refresh khi vào cart
+          }
         };
 
-        // ===== AI CENTER BUTTON =====
+        // ================= AI =================
         if (route.name === "AI") {
           return (
             <Pressable key={route.key} onPress={onPress} style={styles.aiWrap}>
@@ -56,24 +87,50 @@ function CustomTabBar({ state, descriptors, navigation }) {
           );
         }
 
-        // ===== NORMAL TAB =====
-      const icon =
-        route.name === "Home"
-          ? "home-outline"
-          : route.name === "Product"
-            ? "leaf-outline"
-            : route.name === "Cart"
-              ? "cart-outline"
-              : "person-outline";
+        // ================= CART =================
+        if (route.name === "Cart") {
+          return (
+            <Pressable key={route.key} onPress={onPress} style={styles.item}>
+              <View>
+                <Ionicons
+                  name="cart-outline"
+                  size={22}
+                  color={isFocused ? "#2E7D32" : "#8A8A8A"}
+                />
 
-       const label =
-         route.name === "Home"
-           ? "Home"
-           : route.name === "Product"
-             ? "Product"
-             : route.name === "Cart"
-               ? "Cart"
-               : "Profile";
+                {cartCount > 0 && (
+                  <View style={styles.badge}>
+                    <Text style={styles.badgeText}>{cartCount}</Text>
+                  </View>
+                )}
+              </View>
+
+              <Text
+                style={[
+                  styles.label,
+                  isFocused && { color: "#2E7D32", fontWeight: "600" },
+                ]}
+              >
+                Cart
+              </Text>
+            </Pressable>
+          );
+        }
+
+        // ================= NORMAL =================
+        const icon =
+          route.name === "Home"
+            ? "home-outline"
+            : route.name === "Product"
+            ? "leaf-outline"
+            : "person-outline";
+
+        const label =
+          route.name === "Home"
+            ? "Home"
+            : route.name === "Product"
+            ? "Product"
+            : "Profile";
 
         return (
           <Pressable key={route.key} onPress={onPress} style={styles.item}>
@@ -192,5 +249,24 @@ const styles = StyleSheet.create({
     color: "#2E7D32",
     fontWeight: "600",
     marginTop: 4,
+  },
+
+  badge: {
+    position: "absolute",
+    top: -6,
+    right: -10,
+    backgroundColor: "red",
+    minWidth: 16,
+    height: 16,
+    borderRadius: 8,
+    justifyContent: "center",
+    alignItems: "center",
+    paddingHorizontal: 4,
+  },
+
+  badgeText: {
+    color: "#fff",
+    fontSize: 10,
+    fontWeight: "700",
   },
 });

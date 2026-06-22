@@ -2,18 +2,26 @@ import React from "react";
 import { View, Text, Image, StyleSheet } from "react-native";
 import { LinearGradient } from "expo-linear-gradient";
 
-export default function ProfileHeader() {
+export default function ProfileHeader({ user }) {
+  const avatarSource = user?.avatar
+    ? {
+        uri: user.avatar.startsWith("data:image")
+          ? user.avatar
+          : `data:image/jpeg;base64,${user.avatar}`,
+      }
+    : {
+        uri: "https://i.pravatar.cc/150?img=12",
+      };
+
   return (
     <LinearGradient colors={["#1B5E20", "#43A047"]} style={styles.header}>
       <View style={styles.avatarWrapper}>
-        <Image
-          source={{ uri: "https://i.pravatar.cc/150?img=12" }}
-          style={styles.avatar}
-        />
+        <Image source={avatarSource} style={styles.avatar} />
       </View>
 
-      <Text style={styles.name}>KingTech</Text>
-      <Text style={styles.email}>kingtech@email.com</Text>
+      <Text style={styles.name}>{user?.fullName || user?.title || "User"}</Text>
+
+      <Text style={styles.email}>{user?.email || "no-email@domain.com"}</Text>
     </LinearGradient>
   );
 }
@@ -37,6 +45,7 @@ const styles = StyleSheet.create({
     width: 90,
     height: 90,
     borderRadius: 45,
+    backgroundColor: "#eee",
   },
 
   name: {

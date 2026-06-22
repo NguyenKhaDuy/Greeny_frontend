@@ -1,45 +1,62 @@
 import React from "react";
-import { FlatList, Pressable, Text, StyleSheet } from "react-native";
+import { ScrollView, TouchableOpacity, Text, StyleSheet } from "react-native";
 
 export default function CategoryList({ categories, active, setActive }) {
   return (
-    <FlatList
-      data={categories}
-      horizontal
-      keyExtractor={(i) => i}
-      showsHorizontalScrollIndicator={false}
-      style={{ marginTop: 15 }}
-      renderItem={({ item }) => (
-        <Pressable
-          onPress={() => setActive(item)}
-          style={[styles.chip, active === item && styles.active]}
-        >
-          <Text style={[styles.text, active === item && styles.textActive]}>
-            {item}
-          </Text>
-        </Pressable>
-      )}
-    />
+    <ScrollView horizontal showsHorizontalScrollIndicator={false}>
+      {categories.map((item) => {
+        const isActive = active === item.caId;
+
+        return (
+          <TouchableOpacity
+            key={item.caId}
+            onPress={() => setActive(item)}
+            style={{
+              padding: 10,
+              borderRadius: 20,
+              marginRight: 10,
+              marginTop: 10,
+              marginBottom: 10,
+              backgroundColor: isActive ? "#2E7D32" : "#fff",
+            }}
+          >
+            <Text style={{ color: isActive ? "#fff" : "#000" }}>
+              {item.title}
+            </Text>
+          </TouchableOpacity>
+        );
+      })}
+    </ScrollView>
   );
 }
 
 const styles = StyleSheet.create({
+  container: {
+    paddingVertical: 12,
+    paddingHorizontal: 4,
+  },
+
   chip: {
-    paddingHorizontal: 16,
-    paddingVertical: 8,
     backgroundColor: "#fff",
-    borderRadius: 20,
+    paddingHorizontal: 18,
+    paddingVertical: 10,
+    borderRadius: 25,
     marginRight: 10,
+    borderWidth: 1,
+    borderColor: "#E5E7EB",
     elevation: 2,
   },
 
   active: {
     backgroundColor: "#2E7D32",
+    borderColor: "#2E7D32",
+    elevation: 4,
   },
 
   text: {
+    fontSize: 14,
     color: "#555",
-    fontSize: 13,
+    fontWeight: "500",
   },
 
   textActive: {
