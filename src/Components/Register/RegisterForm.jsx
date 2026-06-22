@@ -10,6 +10,7 @@ export default function RegisterForm({ navigation }) {
   const [email, setEmail] = useState("");
   const [phone, setPhone] = useState("");
   const [password, setPassword] = useState("");
+  const [fullname, setFullname] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
 
   const [dialog, setDialog] = useState({
@@ -33,7 +34,7 @@ export default function RegisterForm({ navigation }) {
   };
 
   const handleRegister = async () => {
-    if (!email || !phone || !password || !confirmPassword) {
+    if (!fullname || !email || !phone || !password || !confirmPassword) {
       showMessage("Thông báo", "Vui lòng nhập đầy đủ thông tin.", "info");
       return;
     }
@@ -49,6 +50,7 @@ export default function RegisterForm({ navigation }) {
         {
           email,
           password,
+          fullname,
           title: "Customer",
           phone,
           avatar: "",
@@ -75,6 +77,14 @@ export default function RegisterForm({ navigation }) {
   return (
     <>
       <View style={styles.form}>
+        <RegisterInput
+          placeholder="Full name"
+          value={fullname}
+          onChangeText={setFullname}
+          keyboardType="full-name"
+          autoCapitalize="none"
+        />
+
         <RegisterInput
           placeholder="Email"
           value={email}

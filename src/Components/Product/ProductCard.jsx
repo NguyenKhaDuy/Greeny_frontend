@@ -1,22 +1,53 @@
 import React from "react";
 import { View, Text, Image, Pressable, StyleSheet } from "react-native";
-import { Ionicons } from "@expo/vector-icons";
 
 export default function ProductCard({ item, onPress }) {
+  const imageSource = item.imageUrl
+    ? {
+        uri: item.imageUrl.startsWith("data:image")
+          ? item.imageUrl
+          : `data:image/jpeg;base64,${item.imageUrl}`,
+      }
+    : {
+        uri: "https://via.placeholder.com/300x300.png?text=No+Image",
+      };
+
   return (
     <Pressable style={styles.card} onPress={onPress}>
-      <Image source={{ uri: item.image }} style={styles.image} />
+      {/* IMAGE */}
+      <Image source={imageSource} style={styles.image} />
 
-      <Text style={styles.name} numberOfLines={1}>
-        {item.name}
-      </Text>
+      {/* CONTENT */}
+      <View style={styles.content}>
+        <Text style={styles.category} numberOfLines={1}>
+          {item.categoryTitle}
+        </Text>
 
-      <Text style={styles.price}>{item.price}</Text>
+        <Text style={styles.name} numberOfLines={2}>
+          {item.title}
+        </Text>
 
-      <Pressable style={styles.button}>
-        <Ionicons name="add" size={16} color="#fff" />
-        <Text style={styles.btnText}>Add</Text>
-      </Pressable>
+        <Text numberOfLines={2} style={styles.description}>
+          {item.description}
+        </Text>
+
+        {/* FOOTER */}
+        <View style={styles.footer}>
+          <View style={styles.priceBox}>
+            <Text style={styles.price}>
+              {Number(item.minPrice).toLocaleString("vi-VN")}₫
+            </Text>
+          </View>
+
+          <View style={styles.stockBox}>
+            <Text style={styles.stock}>
+              {item.totalStock > 0
+                ? `In stock ${item.totalStock}`
+                : "Out of stock"}
+            </Text>
+          </View>
+        </View>
+      </View>
     </Pressable>
   );
 }
@@ -24,43 +55,81 @@ export default function ProductCard({ item, onPress }) {
 const styles = StyleSheet.create({
   card: {
     flex: 1,
+    margin: 8,
+    borderRadius: 20,
     backgroundColor: "#fff",
-    margin: 6,
-    borderRadius: 18,
-    padding: 10,
+    overflow: "hidden",
+
+    shadowColor: "#000",
+    shadowOpacity: 0.08,
+    shadowRadius: 12,
+    shadowOffset: { width: 0, height: 6 },
     elevation: 4,
   },
 
   image: {
     width: "100%",
-    height: 120,
-    borderRadius: 14,
+    height: 160,
+    backgroundColor: "#f2f2f2",
+  },
+
+  content: {
+    padding: 12,
+  },
+
+  category: {
+    fontSize: 11,
+    color: "#2E7D32",
+    fontWeight: "600",
+    letterSpacing: 0.5,
+    textTransform: "uppercase",
   },
 
   name: {
-    marginTop: 8,
+    marginTop: 4,
+    fontSize: 15,
     fontWeight: "700",
+    color: "#1C1C1C",
+  },
+
+  description: {
+    marginTop: 4,
+    fontSize: 12,
+    color: "#777",
+    lineHeight: 16,
+    minHeight: 34,
+  },
+
+  footer: {
+    marginTop: 10,
+    flexDirection: "row",
+    justifyContent: "space-between",
+    alignItems: "center",
+  },
+
+  priceBox: {
+    backgroundColor: "#E8F5E9",
+    paddingHorizontal: 10,
+    paddingVertical: 4,
+    borderRadius: 8,
   },
 
   price: {
     color: "#2E7D32",
-    fontWeight: "700",
-    marginTop: 4,
+    fontWeight: "800",
+    fontSize: 14,
   },
 
-  button: {
-    marginTop: 10,
-    backgroundColor: "#2E7D32",
-    paddingVertical: 8,
-    borderRadius: 10,
-    flexDirection: "row",
-    justifyContent: "center",
-    alignItems: "center",
+  stockBox: {
+    paddingHorizontal: 8,
+    paddingVertical: 4,
+    borderRadius: 8,
+    backgroundColor: "#F5F5F5",
   },
 
-  btnText: {
-    color: "#fff",
-    marginLeft: 5,
-    fontWeight: "600",
+  stock: {
+    fontSize: 11,
+    color: "#666",
+    fontWeight: "500",
   },
 });

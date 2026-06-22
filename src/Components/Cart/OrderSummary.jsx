@@ -3,21 +3,31 @@ import { View, Text, TouchableOpacity, StyleSheet } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
 import { useNavigation } from "@react-navigation/native";
 
-export default function OrderSummary({ cart, total }) {
+const formatVND = (value) => {
+  const safe = Number(value) || 0;
+
+  return new Intl.NumberFormat("vi-VN", {
+    style: "currency",
+    currency: "VND",
+  }).format(safe);
+};
+
+export default function OrderSummary({ subtotal = 0, itemCount = 0 }) {
   const navigation = useNavigation();
+
   return (
     <View style={styles.summary}>
       <Text style={styles.title}>Order Summary</Text>
 
-      <Row label="Items" value={cart.filter((i) => i.checked).length} />
-      <Row label="Subtotal" value={`$${total}`} />
+      <Row label="Items" value={itemCount} />
+      <Row label="Subtotal" value={formatVND(subtotal)} />
       <Row label="Shipping" value="Free" />
 
       <View style={styles.divider} />
 
       <View style={styles.totalRow}>
         <Text style={styles.total}>Total</Text>
-        <Text style={styles.totalValue}>${total}</Text>
+        <Text style={styles.totalValue}>{formatVND(subtotal)}</Text>
       </View>
 
       <TouchableOpacity
@@ -33,8 +43,8 @@ export default function OrderSummary({ cart, total }) {
 
 const Row = ({ label, value }) => (
   <View style={styles.row}>
-    <Text>{label}</Text>
-    <Text>{value}</Text>
+    <Text style={styles.label}>{label}</Text>
+    <Text style={styles.value}>{value}</Text>
   </View>
 );
 
@@ -43,9 +53,17 @@ const styles = StyleSheet.create({
     backgroundColor: "#fff",
     padding: 16,
     borderRadius: 16,
+    shadowColor: "#000",
+    shadowOpacity: 0.05,
+    shadowRadius: 8,
+    elevation: 2,
   },
 
-  title: { fontSize: 16, fontWeight: "700", marginBottom: 10 },
+  title: {
+    fontSize: 16,
+    fontWeight: "700",
+    marginBottom: 10,
+  },
 
   row: {
     flexDirection: "row",
@@ -53,16 +71,29 @@ const styles = StyleSheet.create({
     marginBottom: 6,
   },
 
-  divider: { height: 1, backgroundColor: "#eee", marginVertical: 10 },
+  label: { color: "#555" },
+  value: { fontWeight: "600" },
+
+  divider: {
+    height: 1,
+    backgroundColor: "#eee",
+    marginVertical: 10,
+  },
 
   totalRow: {
     flexDirection: "row",
     justifyContent: "space-between",
   },
 
-  total: { fontSize: 15, fontWeight: "700" },
+  total: {
+    fontSize: 15,
+    fontWeight: "700",
+  },
 
-  totalValue: { color: "#2E7D32", fontWeight: "700" },
+  totalValue: {
+    color: "#2E7D32",
+    fontWeight: "800",
+  },
 
   btn: {
     marginTop: 14,
@@ -71,7 +102,12 @@ const styles = StyleSheet.create({
     borderRadius: 12,
     flexDirection: "row",
     justifyContent: "center",
+    alignItems: "center",
   },
 
-  btnText: { color: "#fff", marginLeft: 6 },
+  btnText: {
+    color: "#fff",
+    marginLeft: 6,
+    fontWeight: "600",
+  },
 });

@@ -1,61 +1,167 @@
-import React, { useState } from "react";
-import { SafeAreaView, FlatList } from "react-native";
+import React, { useEffect, useRef, useState } from "react";
+import {
+  SafeAreaView,
+  FlatList,
+  ActivityIndicator,
+  Text,
+  View,
+} from "react-native";
+import axios from "axios";
 import { useNavigation } from "@react-navigation/native";
 
 import ProductHeader from "../Components/Product/ProductHeader";
 import SearchBar from "../Components/Product/SearchBar";
 import CategoryList from "../Components/Product/CategoryList";
 import ProductCard from "../Components/Product/ProductCard";
-
-const categories = ["All", "Vegetables", "Fruits", "Organic", "Dairy"];
-
-const products = [
-  {
-    id: "1",
-    name: "Fresh Broccoli",
-    price: "25.000đ",
-    image: "https://images.unsplash.com/photo-1584270354949-c26b0d5b4b8a",
-  },
-  {
-    id: "2",
-    name: "Organic Apple",
-    price: "30.000đ",
-    image: "https://images.unsplash.com/photo-1567306226416-28f0efdc88ce",
-  },
-  {
-    id: "3",
-    name: "Carrot Pack",
-    price: "18.000đ",
-    image: "https://images.unsplash.com/photo-1447175008436-054170c2e979",
-  },
-  {
-    id: "4",
-    name: "Fresh Tomato",
-    price: "22.000đ",
-    image: "https://images.unsplash.com/photo-1546470427-6fcd7c8b1c0f",
-  },
-];
+import PriceFilter from "../Components/Product/PriceFilter";
 
 export default function ProductScreen() {
-  const [active, setActive] = useState("All");
   const navigation = useNavigation();
 
+  const [categories, setCategories] = useState([{ caId: 0, title: "All" }]);
+  const [active, setActive] = useState(0);
+
+  const [data, setData] = useState([]);
+  const [filtered, setFiltered] = useState([]);
+
+  const [page, setPage] = useState(0);
+  const [totalPages, setTotalPages] = useState(1);
+
+  const [loading, setLoading] = useState(true);
+  const [loadingMore, setLoadingMore] = useState(false);
+  const [refreshing, setRefreshing] = useState(false);
+
+  const isFetching = useRef(false);
+  const onEndReachedCalledDuringMomentum = useRef(true);
+
+  const hasUserScrolled = useRef(false);
+
+  // ================= INIT =================
+  useEffect(() => {
+    getCategories();
+    loadPage(0);
+  }, []);
+
+  // ================= CATEGORY API =================
+  const getCategories = async () => {
+    try {
+      const res = await axios.get("http://10.0.2.2:8080/api/category");
+      const result = res.data.data || res.data;
+      setCategories([{ caId: 0, title: "All" }, ...result]);
+    } catch (e) {
+      console.log(e.message);
+    }
+  };
+
+  // ================= FILTER =================
+  const applyFilter = (categoryId, source) => {
+    if (categoryId === 0) {
+      setFiltered(source);
+    } else {
+      setFiltered(source.filter((p) => p.categoryId === categoryId));
+    }
+  };
+
+  // ================= LOAD PAGE =================
+  const loadPage = async (pageNumber) => {
+    if (isFetching.current) return;
+    isFetching.current = true;
+
+    try {
+      if (pageNumber === 0) setLoading(true);
+      else setLoadingMore(true);
+
+      const res = await axios.get("http://10.0.2.2:8080/api/shop/plants", {
+        params: {
+          sort: "newest",
+          page: pageNumber,
+        },
+      });
+
+      const items = res.data.items || [];
+      const total = Number(res.data.totalPages || 1);
+
+      setTotalPages(total);
+      setPage(pageNumber);
+
+      setData(items);
+      applyFilter(active, items);
+    } catch (e) {
+      console.log(e.message);
+    } finally {
+      setLoading(false);
+      setLoadingMore(false);
+      setRefreshing(false);
+      isFetching.current = false;
+
+      // reset momentum
+      onEndReachedCalledDuringMomentum.current = true;
+    }
+  };
+
+  // ================= CATEGORY CHANGE =================
+  const handleCategory = (item) => {
+    setActive(item.caId);
+    applyFilter(item.caId, data);
+  };
+
+  // ================= LOAD MORE =================
+  const loadMore = () => {
+    if (!hasUserScrolled.current) return; 
+    if (isFetching.current) return;
+    if (loadingMore) return;
+    if (page + 1 >= totalPages) return;
+
+    loadPage(page + 1);
+  };
+
+  // ================= REFRESH =================
+  const onRefresh = () => {
+    setRefreshing(true);
+    hasUserScrolled.current = false; // reset scroll state
+    loadPage(0);
+  };
+
+  // ================= GO PAGE CLICK =================
+  const goToPage = (p) => {
+    hasUserScrolled.current = true; // tránh auto trigger onEndReached
+    onEndReachedCalledDuringMomentum.current = true;
+    loadPage(p);
+  };
+
+  // ================= LOADING =================
+  if (loading) {
+    return (
+      <SafeAreaView style={{ flex: 1, justifyContent: "center" }}>
+        <ActivityIndicator size="large" color="#2E7D32" />
+      </SafeAreaView>
+    );
+  }
+
   return (
-    <SafeAreaView style={{ flex: 1, backgroundColor: "#F4F6F8" }}>
+    <SafeAreaView style={{ flex: 1 }}>
       <FlatList
-        data={products}
+        data={filtered}
+        keyExtractor={(item) => item.plantId.toString()}
         numColumns={2}
-        keyExtractor={(i) => i.id}
         columnWrapperStyle={{ justifyContent: "space-between" }}
-        contentContainerStyle={{ padding: 16, paddingBottom: 100 }}
+        contentContainerStyle={{
+          padding: 16,
+          paddingBottom: 120,
+        }}
         ListHeaderComponent={
           <>
             <ProductHeader />
-            <SearchBar />
+            <SearchBar data={data} onSearch={(result) => setFiltered(result)} />
             <CategoryList
               categories={categories}
               active={active}
-              setActive={setActive}
+              setActive={handleCategory}
+            />
+    
+            <PriceFilter
+              data={data}
+              onFilter={(result) => setFiltered(result)}
             />
           </>
         }
@@ -63,9 +169,61 @@ export default function ProductScreen() {
           <ProductCard
             item={item}
             onPress={() =>
-              navigation.navigate("ProductDetail", { product: item })
+              navigation.navigate("ProductDetail", {
+                plantId: item.plantId,
+              })
             }
           />
+        )}
+        // ================= FIX IMPORTANT =================
+        onScrollBeginDrag={() => {
+          hasUserScrolled.current = true; // user bắt đầu scroll
+        }}
+        onMomentumScrollBegin={() => {
+          onEndReachedCalledDuringMomentum.current = false;
+        }}
+        onEndReached={() => {
+          if (onEndReachedCalledDuringMomentum.current) return;
+          onEndReachedCalledDuringMomentum.current = true;
+          loadMore();
+        }}
+        onEndReachedThreshold={0.5}
+        refreshing={refreshing}
+        onRefresh={onRefresh}
+        ListFooterComponent={() => (
+          <>
+            {loadingMore && <ActivityIndicator size="small" color="#2E7D32" />}
+
+            {page + 1 >= totalPages && (
+              <Text style={{ textAlign: "center", margin: 10 }}>
+                No more products
+              </Text>
+            )}
+
+            <View
+              style={{
+                flexDirection: "row",
+                justifyContent: "center",
+                flexWrap: "wrap",
+              }}
+            >
+              {Array.from({ length: totalPages }).map((_, i) => (
+                <Text
+                  key={i}
+                  onPress={() => goToPage(i)}
+                  style={{
+                    margin: 5,
+                    padding: 8,
+                    backgroundColor: i === page ? "#2E7D32" : "#eee",
+                    color: i === page ? "#fff" : "#000",
+                    borderRadius: 6,
+                  }}
+                >
+                  {i + 1}
+                </Text>
+              ))}
+            </View>
+          </>
         )}
       />
     </SafeAreaView>

@@ -1,15 +1,17 @@
-import React, { useState } from "react";
+import React, { useState, useContext } from "react";
 import { View, Text, TouchableOpacity, StyleSheet } from "react-native";
 
 import LoginButton from "./LoginButton";
 import LoginInput from "./LoginInput";
 import AsyncStorage from "@react-native-async-storage/async-storage";
+import AuthContext from "../../Contexts/AuthContext ";
 
 export default function LoginForm({ navigation }) {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
+  const { setHasToken } = useContext(AuthContext);
 
   const handleLogin = async () => {
     if (!email || !password) {
@@ -37,7 +39,8 @@ export default function LoginForm({ navigation }) {
 
       // ✅ FIX 1: await async storage
       await AsyncStorage.setItem("token", data.token);
-      navigation.replace("MainApp");
+      setHasToken(true);
+      // navigation.replace("MainApp");
     } catch (err) {
       setError(err.message);
     } finally {

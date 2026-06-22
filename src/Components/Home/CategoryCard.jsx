@@ -1,15 +1,28 @@
 import React from "react";
-import { Pressable, Text, StyleSheet, View } from "react-native";
+import { Pressable, Text, StyleSheet, View, Image } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
 
-export default function CategoryCard({ icon, title, onPress }) {
+export default function CategoryCard({ image, title, onPress, icon }) {
+  const imageSource =
+    image && image.length > 0
+      ? {
+          uri: image.startsWith("data:image")
+            ? image
+            : `data:image/jpeg;base64,${image}`,
+        }
+      : null;
+
   return (
     <Pressable
       style={({ pressed }) => [styles.card, pressed && styles.pressed]}
       onPress={onPress}
     >
       <View style={styles.iconContainer}>
-        <Ionicons name={icon} size={28} color="#2E7D32" />
+        {imageSource ? (
+          <Image source={imageSource} style={styles.image} />
+        ) : (
+          <Ionicons name={icon || "image-outline"} size={28} color="#2E7D32" />
+        )}
       </View>
 
       <Text style={styles.title} numberOfLines={2}>
@@ -53,6 +66,14 @@ const styles = StyleSheet.create({
     backgroundColor: "#E8F5E9",
     alignItems: "center",
     justifyContent: "center",
+    overflow: "hidden",
+  },
+
+  image: {
+    width: 42,
+    height: 42,
+    borderRadius: 21,
+    resizeMode: "cover",
   },
 
   title: {

@@ -2,9 +2,9 @@ import React from "react";
 import { View, Text, Pressable, StyleSheet } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
 
-export default function MenuItem({ icon, title }) {
+export default function MenuItem({ icon, title, onPress }) {
   return (
-    <Pressable style={styles.item}>
+    <Pressable style={styles.item} onPress={onPress}>
       <View style={styles.left}>
         <Ionicons name={icon} size={20} color="#2E7D32" />
         <Text style={styles.text}>{title}</Text>
