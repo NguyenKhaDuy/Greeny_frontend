@@ -1,29 +1,48 @@
-import React, { useState } from "react";
+import React, { useState, useMemo } from "react";
 import { View, Text, StyleSheet, Image, TouchableOpacity } from "react-native";
 
 export default function OrderItemsList({ items = [] }) {
   const [expanded, setExpanded] = useState(false);
 
-  const visibleItems = expanded ? items : items.slice(0, 2);
+  const visibleItems = useMemo(() => {
+    return expanded ? items : items.slice(0, 2);
+  }, [expanded, items]);
+
+  const formatPrice = (value) => {
+    return (Number(value) || 0).toLocaleString("vi-VN") + "₫";
+  };
 
   return (
     <View style={styles.card}>
       <Text style={styles.title}>Order Items</Text>
 
-      {visibleItems.map((item) => (
-        <View key={item.id} style={styles.item}>
-          <Image source={{ uri: item.image }} style={styles.image} />
+      {visibleItems.map((item, index) => {
+        const key = item.id || item.cartItemId || index;
 
-          <View style={{ flex: 1 }}>
-            <Text style={styles.name}>{item.name}</Text>
-            <Text style={styles.qty}>Qty: {item.quantity}</Text>
+        const unitPrice = Number(item.price ?? item.unitPrice ?? 0);
+        const qty = Number(item.quantity ?? 0);
+        const total = unitPrice * qty;
+
+        return (
+          <View key={key} style={styles.item}>
+            <Image
+              source={{ uri: item.image }}
+              style={styles.image}
+              resizeMode="cover"
+            />
+
+            <View style={{ flex: 1 }}>
+              <Text style={styles.name} numberOfLines={1}>
+                {item.name}
+              </Text>
+
+              <Text style={styles.qty}>Qty: {qty}</Text>
+            </View>
+
+            <Text style={styles.price}>{formatPrice(total)}</Text>
           </View>
-
-          <Text style={styles.price}>
-            {(item.price * item.quantity).toLocaleString()}₫
-          </Text>
-        </View>
-      ))}
+        );
+      })}
 
       {items.length > 2 && (
         <TouchableOpacity

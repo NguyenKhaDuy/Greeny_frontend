@@ -9,19 +9,20 @@ const Step = ({ title, active }) => (
 );
 
 export default function OrderTimeline({ status }) {
-  const steps = ["Processing", "Shipping", "Completed"];
+  const s = Number(status);
 
-  const getActive = (step) => {
-    if (status === "shipping" && step !== "Completed") return true;
-    if (status === "completed") return true;
-    if (status === "processing" && step === "Processing") return true;
-    return false;
-  };
+  const steps = [
+    { label: "Pending", level: 0 },
+    { label: "Confirmed", level: 1 },
+    { label: "Preparing", level: 2 },
+    { label: "Shipping", level: 3 },
+    { label: "Delivered", level: 4 },
+  ];
 
   return (
     <View style={styles.row}>
-      {steps.map((s) => (
-        <Step key={s} title={s} active={getActive(s)} />
+      {steps.map((step) => (
+        <Step key={step.label} title={step.label} active={s >= step.level} />
       ))}
     </View>
   );
@@ -32,11 +33,9 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     justifyContent: "space-between",
   },
-
   step: {
     alignItems: "center",
   },
-
   dot: {
     width: 10,
     height: 10,
@@ -44,16 +43,13 @@ const styles = StyleSheet.create({
     backgroundColor: "#ccc",
     marginBottom: 6,
   },
-
   dotActive: {
     backgroundColor: "#2E7D32",
   },
-
   text: {
     fontSize: 12,
     color: "#aaa",
   },
-
   textActive: {
     color: "#2E7D32",
     fontWeight: "600",

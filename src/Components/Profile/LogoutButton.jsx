@@ -5,14 +5,17 @@ import { Ionicons } from "@expo/vector-icons";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 
 import AuthContext from "../../Contexts/AuthContext ";
+import { useNavigation } from "@react-navigation/native";
+
 
 export default function LogoutButton() {
   const { setHasToken } = useContext(AuthContext);
+   const navigation = useNavigation();
 
   const handleLogout = async () => {
     try {
       await AsyncStorage.removeItem("token");
-
+      navigation.navigate("Login");
       setHasToken(false);
     } catch (e) {
       Alert.alert("Error", "Logout failed");

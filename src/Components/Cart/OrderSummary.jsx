@@ -4,16 +4,21 @@ import { Ionicons } from "@expo/vector-icons";
 import { useNavigation } from "@react-navigation/native";
 
 const formatVND = (value) => {
-  const safe = Number(value) || 0;
-
   return new Intl.NumberFormat("vi-VN", {
     style: "currency",
     currency: "VND",
-  }).format(safe);
+  }).format(Number(value) || 0);
 };
 
-export default function OrderSummary({ subtotal = 0, itemCount = 0 }) {
+export default function OrderSummary({
+  subtotal = 0,
+  itemCount = 0,
+  checkedItems = [],
+  discount = 0,
+}) {
   const navigation = useNavigation();
+
+  const total = Math.max(subtotal - discount, 0);
 
   return (
     <View style={styles.summary}>
@@ -23,16 +28,31 @@ export default function OrderSummary({ subtotal = 0, itemCount = 0 }) {
       <Row label="Subtotal" value={formatVND(subtotal)} />
       <Row label="Shipping" value="Free" />
 
+      {/* DISCOUNT */}
+      <Row
+        label="Discount"
+        value={`- ${formatVND(discount)}`}
+        color="#E53935"
+      />
+
       <View style={styles.divider} />
 
       <View style={styles.totalRow}>
         <Text style={styles.total}>Total</Text>
-        <Text style={styles.totalValue}>{formatVND(subtotal)}</Text>
+        <Text style={styles.totalValue}>{formatVND(total)}</Text>
       </View>
 
       <TouchableOpacity
         style={styles.btn}
-        onPress={() => navigation.navigate("Checkout")}
+        onPress={() =>
+          navigation.navigate("Checkout", {
+            items: checkedItems,
+            subtotal,
+            itemCount,
+            discount,
+            total,
+          })
+        }
       >
         <Ionicons name="card-outline" color="#fff" size={18} />
         <Text style={styles.btnText}>Checkout</Text>
@@ -41,12 +61,19 @@ export default function OrderSummary({ subtotal = 0, itemCount = 0 }) {
   );
 }
 
-const Row = ({ label, value }) => (
+const Row = ({ label, value, color }) => (
   <View style={styles.row}>
-    <Text style={styles.label}>{label}</Text>
-    <Text style={styles.value}>{value}</Text>
+    <Text style={[styles.label, color && { color }]}>{label}</Text>
+    <Text style={[styles.value, color && { color }]}>{value}</Text>
   </View>
 );
+
+// const Row = ({ label, value }) => (
+//   <View style={styles.row}>
+//     <Text style={styles.label}>{label}</Text>
+//     <Text style={styles.value}>{value}</Text>
+//   </View>
+// );
 
 const styles = StyleSheet.create({
   summary: {

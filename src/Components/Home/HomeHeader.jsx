@@ -1,10 +1,44 @@
-import React from "react";
+import React, { useEffect, useState, useCallback } from "react";
 import { View, Text, StyleSheet, TouchableOpacity } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
-import { useNavigation } from "@react-navigation/native";
+import { useNavigation, useFocusEffect } from "@react-navigation/native";
+import AsyncStorage from "@react-native-async-storage/async-storage";
+import axios from "axios";
 
 export default function HomeHeader() {
   const navigation = useNavigation();
+
+  const [count, setCount] = useState(0);
+
+  const fetchNotifications = async () => {
+    try {
+      const token = await AsyncStorage.getItem("token");
+
+      const res = await axios.get(
+        "http://10.0.2.2:8080/api/user/notifications/unread-count",
+        {
+          headers: {
+            Authorization: token ? `Bearer ${token}` : "",
+          },
+        },
+      );
+
+      setCount(res.data?.unreadCount ?? 0);
+    } catch (err) {
+      console.log(
+        "GET NOTIFICATIONS ERROR:",
+        err?.response?.data || err.message,
+      );
+      setCount(0);
+    }
+  };
+
+  // Khi quay lại Home cũng refresh
+  useFocusEffect(
+    useCallback(() => {
+      fetchNotifications();
+    }, []),
+  );
 
   return (
     <View style={styles.header}>
@@ -14,22 +48,18 @@ export default function HomeHeader() {
       </View>
 
       <View style={styles.rightBox}>
-        {/* NOTIFICATION */}
         <TouchableOpacity
           style={styles.notiWrap}
           onPress={() => navigation.navigate("Notification")}
         >
           <Ionicons name="notifications-outline" size={22} color="#2E7D32" />
 
-          <View style={styles.badge}>
-            <Text style={styles.badgeText}>3</Text>
-          </View>
+          {count > 0 && (
+            <View style={styles.badge}>
+              <Text style={styles.badgeText}>{count > 99 ? "99+" : count}</Text>
+            </View>
+          )}
         </TouchableOpacity>
-
-        {/* AVATAR */}
-        <View style={styles.avatar}>
-          <Ionicons name="person" size={20} color="#2E7D32" />
-        </View>
       </View>
     </View>
   );

@@ -9,56 +9,39 @@ import {
 } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
 
-export default function ShippingCard() {
-  const [selectedAddress, setSelectedAddress] = useState(null);
+export default function ShippingCard({
+  addresses = [],
+  selectedAddress,
+  onSelect,
+}) {
   const [visible, setVisible] = useState(false);
 
-  const addresses = [
-    {
-      id: "1",
-      name: "Home",
-      detail: "123 Green Street, HCM City",
-    },
-    {
-      id: "2",
-      name: "Office",
-      detail: "45 Nguyen Hue, District 1, HCM City",
-    },
-    {
-      id: "3",
-      name: "Parents House",
-      detail: "78 Le Loi, Bac Lieu",
-    },
-  ];
-
-  const current = selectedAddress || addresses[0];
+  const current =
+    selectedAddress || addresses.find((a) => a.isDefault) || addresses[0];
 
   const handleSelect = (item) => {
-    setSelectedAddress(item);
+    onSelect?.(item);
     setVisible(false);
   };
 
   return (
     <>
       {/* MAIN CARD */}
-      <TouchableOpacity
-        style={styles.card}
-        onPress={() => setVisible(true)}
-        activeOpacity={0.8}
-      >
+      <TouchableOpacity style={styles.card} onPress={() => setVisible(true)}>
         <Text style={styles.title}>Shipping Address</Text>
 
         <View style={styles.row}>
           <Ionicons name="location-outline" size={18} color="#2E7D32" />
           <View>
-            <Text style={styles.name}>{current.name}</Text>
-            <Text style={styles.text}>{current.detail}</Text>
+            <Text style={styles.name}>
+              {current?.receiverName || "No address"}
+            </Text>
+            <Text style={styles.text}>{current?.fullAddress || ""}</Text>
           </View>
         </View>
 
         <View style={styles.changeRow}>
           <Text style={styles.changeText}>Tap to change</Text>
-          <Ionicons name="chevron-forward" size={16} color="#2E7D32" />
         </View>
       </TouchableOpacity>
 
@@ -70,18 +53,18 @@ export default function ShippingCard() {
 
             <FlatList
               data={addresses}
-              keyExtractor={(item) => item.id}
+              keyExtractor={(item) => String(item.addressId)}
               renderItem={({ item }) => (
                 <TouchableOpacity
                   style={styles.addressItem}
                   onPress={() => handleSelect(item)}
                 >
                   <View style={{ flex: 1 }}>
-                    <Text style={styles.name}>{item.name}</Text>
-                    <Text style={styles.text}>{item.detail}</Text>
+                    <Text style={styles.name}>{item.receiverName}</Text>
+                    <Text style={styles.text}>{item.fullAddress}</Text>
                   </View>
 
-                  {selectedAddress?.id === item.id && (
+                  {selectedAddress?.addressId === item.addressId && (
                     <Ionicons
                       name="checkmark-circle"
                       size={20}

@@ -9,7 +9,6 @@ export default function MenuItem({ icon, title, onPress }) {
         <Ionicons name={icon} size={20} color="#2E7D32" />
         <Text style={styles.text}>{title}</Text>
       </View>
-
       <Ionicons name="chevron-forward" size={18} color="#bbb" />
     </Pressable>
   );
