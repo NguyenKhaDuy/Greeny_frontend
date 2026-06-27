@@ -2,12 +2,16 @@ import React from "react";
 import { View, Text, TouchableOpacity, StyleSheet } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
 
-export default function CartHeader({ cart, navigation, onClearAll }) {
+export default function CartHeader({
+  cart,
+  navigation,
+  onClearAll,
+  orderCount = 0,
+}) {
   const selectedCount = cart.filter((i) => i.checked).length;
 
   return (
     <View style={styles.header}>
-      {/* LEFT */}
       <View>
         <Text style={styles.title}>My Cart</Text>
 
@@ -16,28 +20,23 @@ export default function CartHeader({ cart, navigation, onClearAll }) {
         </Text>
       </View>
 
-      {/* RIGHT ACTIONS */}
       <View style={styles.actions}>
-        {/* CLEAR ALL BUTTON (ROUND) */}
-        <TouchableOpacity
-          onPress={onClearAll}
-          activeOpacity={0.7}
-          style={styles.clearBtn}
-        >
+        <TouchableOpacity onPress={onClearAll} style={styles.clearBtn}>
           <Ionicons name="trash-outline" size={16} color="#E53935" />
           <Text style={styles.clearText}>Clear all</Text>
         </TouchableOpacity>
 
-        {/* ORDER BUTTON */}
         <TouchableOpacity
           style={styles.iconBtn}
           onPress={() => navigation.navigate("Order")}
         >
           <Ionicons name="receipt-outline" size={22} color="#2E7D32" />
 
-          <View style={styles.badge}>
-            <Text style={styles.badgeText}>{cart.length}</Text>
-          </View>
+          {orderCount > 0 && (
+            <View style={styles.badge}>
+              <Text style={styles.badgeText}>{orderCount}</Text>
+            </View>
+          )}
         </TouchableOpacity>
       </View>
     </View>

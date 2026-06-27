@@ -1,18 +1,86 @@
-import React from "react";
+import React, { useEffect } from "react";
 import { View, Text, StyleSheet, TouchableOpacity } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { Ionicons } from "@expo/vector-icons";
+import AsyncStorage from "@react-native-async-storage/async-storage";
+import axios from "axios";
 
 export default function NotificationDetailScreen({ navigation, route }) {
   const { item } = route.params;
 
+  useEffect(() => {
+    if (!item.read) {
+      markAsRead();
+    }
+  }, []);
+
+  const markAsRead = async () => {
+    try {
+      const token = await AsyncStorage.getItem("token");
+
+      await axios.patch(
+        `http://10.0.2.2:8080/api/user/notifications/${item.notificationUserId}/read`,
+        {},
+        {
+          headers: {
+            Authorization: token ? `Bearer ${token}` : "",
+          },
+        },
+      );
+    } catch (err) {
+      console.log("MARK READ ERROR:", err?.response?.data || err.message);
+    }
+  };
+
+  const formatTime = (date) => {
+    if (!date) return "";
+
+    return new Date(date).toLocaleString("vi-VN", {
+      day: "2-digit",
+      month: "2-digit",
+      year: "numeric",
+      hour: "2-digit",
+      minute: "2-digit",
+    });
+  };
+
+  const getTypeText = (type) => {
+    switch (type) {
+      case 0:
+        return "SYSTEM";
+      case 1:
+        return "ORDER";
+      case 2:
+        return "PROMOTION";
+      case 3:
+        return "COMPLETED";
+      default:
+        return "INFO";
+    }
+  };
+
+  const getTypeIcon = (type) => {
+    switch (type) {
+      case 0:
+        return "notifications";
+      case 1:
+        return "cube";
+      case 2:
+        return "pricetag";
+      case 3:
+        return "checkmark-circle";
+      default:
+        return "information-circle";
+    }
+  };
+
   return (
     <SafeAreaView style={styles.container}>
-      {/* HEADER */}
+      {/* Header */}
       <View style={styles.header}>
         <TouchableOpacity
-          onPress={() => navigation.goBack()}
           style={styles.iconBtn}
+          onPress={() => navigation.goBack()}
         >
           <Ionicons name="chevron-back" size={24} color="#333" />
         </TouchableOpacity>
@@ -22,40 +90,27 @@ export default function NotificationDetailScreen({ navigation, route }) {
         <View style={{ width: 40 }} />
       </View>
 
-      {/* CONTENT */}
       <View style={styles.content}>
-        {/* CARD */}
         <View style={styles.card}>
+          <View style={styles.iconCircle}>
+            <Ionicons name={getTypeIcon(item.type)} size={34} color="#2E7D32" />
+          </View>
+
           <View style={styles.topRow}>
             <Text style={styles.title}>{item.title}</Text>
 
             {!item.read && <View style={styles.badge} />}
           </View>
 
-          <Text style={styles.time}>{item.time}</Text>
+          <Text style={styles.time}>{formatTime(item.date)}</Text>
 
           <View style={styles.divider} />
 
           <Text style={styles.message}>{item.message}</Text>
 
-          {/* TYPE BADGE */}
           <View style={styles.typeWrap}>
-            <Text style={styles.typeText}>
-              {item.type?.toUpperCase() || "INFO"}
-            </Text>
+            <Text style={styles.typeText}>{getTypeText(item.type)}</Text>
           </View>
-        </View>
-
-        {/* ACTION CARD */}
-        <View style={styles.actionCard}>
-          <Ionicons
-            name="information-circle-outline"
-            size={20}
-            color="#2E7D32"
-          />
-          <Text style={styles.actionText}>
-            This notification is related to your recent activity.
-          </Text>
         </View>
       </View>
     </SafeAreaView>
@@ -68,7 +123,6 @@ const styles = StyleSheet.create({
     backgroundColor: "#F6F7FB",
   },
 
-  /* HEADER */
   header: {
     flexDirection: "row",
     alignItems: "center",
@@ -76,13 +130,12 @@ const styles = StyleSheet.create({
     padding: 16,
     backgroundColor: "#fff",
     borderBottomWidth: 1,
-    borderBottomColor: "#F0F0F0",
+    borderBottomColor: "#eee",
   },
 
   headerTitle: {
     fontSize: 18,
-    fontWeight: "800",
-    color: "#222",
+    fontWeight: "700",
   },
 
   iconBtn: {
@@ -94,33 +147,38 @@ const styles = StyleSheet.create({
     alignItems: "center",
   },
 
-  /* CONTENT */
   content: {
     padding: 16,
   },
 
-  /* MAIN CARD */
   card: {
     backgroundColor: "#fff",
     borderRadius: 18,
-    padding: 16,
-    shadowColor: "#000",
-    shadowOpacity: 0.05,
-    shadowRadius: 10,
+    padding: 20,
     elevation: 3,
+  },
+
+  iconCircle: {
+    width: 70,
+    height: 70,
+    borderRadius: 35,
+    backgroundColor: "#E8F5E9",
+    justifyContent: "center",
+    alignItems: "center",
+    alignSelf: "center",
+    marginBottom: 16,
   },
 
   topRow: {
     flexDirection: "row",
-    justifyContent: "space-between",
     alignItems: "center",
   },
 
   title: {
-    fontSize: 16,
-    fontWeight: "800",
-    color: "#222",
     flex: 1,
+    fontSize: 20,
+    fontWeight: "700",
+    color: "#222",
   },
 
   badge: {
@@ -128,60 +186,52 @@ const styles = StyleSheet.create({
     height: 10,
     borderRadius: 5,
     backgroundColor: "#2E7D32",
-    marginLeft: 10,
+    marginLeft: 8,
   },
 
   time: {
-    fontSize: 12,
+    marginTop: 8,
+    fontSize: 13,
     color: "#888",
-    marginTop: 6,
   },
 
   divider: {
     height: 1,
-    backgroundColor: "#EEE",
-    marginVertical: 12,
+    backgroundColor: "#eee",
+    marginVertical: 16,
   },
 
   message: {
-    fontSize: 14,
+    fontSize: 16,
+    lineHeight: 24,
     color: "#444",
-    lineHeight: 20,
+  },
+
+  sectionTitle: {
+    fontSize: 15,
+    fontWeight: "700",
+    marginBottom: 8,
+    color: "#222",
+  },
+
+  dataText: {
+    fontSize: 14,
+    color: "#666",
+    lineHeight: 22,
   },
 
   typeWrap: {
-    marginTop: 14,
+    marginTop: 20,
     alignSelf: "flex-start",
     backgroundColor: "#E8F5E9",
-    paddingHorizontal: 10,
-    paddingVertical: 4,
-    borderRadius: 12,
+    paddingHorizontal: 12,
+    paddingVertical: 6,
+    borderRadius: 20,
   },
 
   typeText: {
-    fontSize: 11,
-    fontWeight: "700",
     color: "#2E7D32",
-  },
-
-  /* INFO CARD */
-  actionCard: {
-    flexDirection: "row",
-    backgroundColor: "#fff",
-    marginTop: 16,
-    padding: 14,
-    borderRadius: 16,
-    alignItems: "center",
-    gap: 10,
-    shadowColor: "#000",
-    shadowOpacity: 0.03,
-    shadowRadius: 8,
-    elevation: 2,
-  },
-
-  actionText: {
-    fontSize: 13,
-    color: "#555",
-    flex: 1,
+    fontWeight: "700",
+    fontSize: 12,
   },
 });

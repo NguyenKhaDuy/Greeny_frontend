@@ -11,10 +11,13 @@ import { SafeAreaView } from "react-native-safe-area-context";
 
 export default function ChatHistoryPanel({
   histories,
+  selectedId,
   onSelect,
   onDelete,
   onClearAll,
+  onNewChat,
 }) {
+
   return (
     <SafeAreaView style={styles.container}>
       {/* HEADER */}
@@ -23,13 +26,27 @@ export default function ChatHistoryPanel({
           <Text style={styles.title}>Chat History</Text>
           <Text style={styles.subtitle}>{histories.length} conversations</Text>
         </View>
-
-        <TouchableOpacity style={styles.clearBtn} onPress={onClearAll}>
-          <Ionicons name="trash-outline" size={18} color="#fff" />
-        </TouchableOpacity>
       </View>
 
-      {/* EMPTY STATE */}
+      {/* NEW CHAT */}
+      <TouchableOpacity
+        style={[styles.card, styles.newChatCard]}
+        activeOpacity={0.8}
+        onPress={onNewChat}
+      >
+        <View style={styles.newAvatar}>
+          <Ionicons name="add-circle" size={22} color="#2E7D32" />
+        </View>
+
+        <View style={{ flex: 1 }}>
+          <Text style={styles.newChatTitle}>New Chat</Text>
+          <Text style={styles.preview}>Start a new conversation with AI</Text>
+        </View>
+
+        <Ionicons name="chevron-forward" size={20} color="#999" />
+      </TouchableOpacity>
+
+      {/* EMPTY */}
       {histories.length === 0 ? (
         <View style={styles.empty}>
           <Ionicons name="chatbubble-ellipses-outline" size={50} color="#ccc" />
@@ -38,50 +55,73 @@ export default function ChatHistoryPanel({
       ) : (
         <FlatList
           data={histories}
-          keyExtractor={(item) => item.id}
+          keyExtractor={(item) => item.id.toString()}
           showsVerticalScrollIndicator={false}
-          renderItem={({ item }) => (
-            <TouchableOpacity
-              style={styles.card}
-              onPress={() => onSelect(item)}
-              activeOpacity={0.8}
-            >
-              {/* LEFT ICON */}
-              <View style={styles.avatar}>
-                <Ionicons name="chatbubbles" size={18} color="#2E7D32" />
-              </View>
+          renderItem={({ item }) => {
+            const isSelected = selectedId === item.id;
 
-              {/* CONTENT */}
-              <View style={{ flex: 1 }}>
-                <View style={styles.row}>
-                  <Text style={styles.name} numberOfLines={1}>
-                    {item.title || "New Chat"}
-                  </Text>
-
-                  <View style={styles.badge}>
-                    <Text style={styles.badgeText}>AI</Text>
-                  </View>
+            return (
+              <TouchableOpacity
+                style={[styles.card, isSelected && styles.selectedCard]}
+                activeOpacity={0.8}
+                onPress={() => onSelect(item)}
+              >
+                <View
+                  style={[styles.avatar, isSelected && styles.selectedAvatar]}
+                >
+                  <Ionicons
+                    name="chatbubbles"
+                    size={18}
+                    color={isSelected ? "#fff" : "#2E7D32"}
+                  />
                 </View>
 
-                <Text style={styles.preview} numberOfLines={1}>
-                  {item.lastMessage}
-                </Text>
-              </View>
+                <View style={{ flex: 1 }}>
+                  <View style={styles.row}>
+                    <Text
+                      numberOfLines={1}
+                      style={[styles.name, isSelected && styles.selectedName]}
+                    >
+                      {item.title || "New Chat"}
+                    </Text>
 
-              {/* DELETE */}
-              <TouchableOpacity
-                style={styles.deleteBtn}
-                onPress={() => onDelete(item.id)}
-              >
-                <Ionicons name="close" size={18} color="#999" />
+                    <View
+                      style={[styles.badge, isSelected && styles.selectedBadge]}
+                    >
+                      <Text style={styles.badgeText}>AI</Text>
+                    </View>
+                  </View>
+
+                  <Text
+                    numberOfLines={1}
+                    style={[
+                      styles.preview,
+                      isSelected && styles.selectedPreview,
+                    ]}
+                  >
+                    {item.lastMessage}
+                  </Text>
+                </View>
+
+                <TouchableOpacity
+                  style={styles.deleteBtn}
+                  onPress={() => onDelete(item.id)}
+                >
+                  <Ionicons
+                    name="close"
+                    size={18}
+                    color={isSelected ? "#2E7D32" : "#999"}
+                  />
+                </TouchableOpacity>
               </TouchableOpacity>
-            </TouchableOpacity>
-          )}
+            );
+          }}
         />
       )}
     </SafeAreaView>
   );
 }
+
 const styles = StyleSheet.create({
   container: {
     flex: 1,
@@ -108,10 +148,27 @@ const styles = StyleSheet.create({
     marginTop: 2,
   },
 
-  clearBtn: {
-    backgroundColor: "#E53935",
-    padding: 10,
-    borderRadius: 10,
+  newChatCard: {
+    borderWidth: 1.5,
+    borderColor: "#2E7D32",
+    backgroundColor: "#F8FFF9",
+  },
+
+  newAvatar: {
+    width: 40,
+    height: 40,
+    borderRadius: 12,
+    backgroundColor: "#E8F5E9",
+    justifyContent: "center",
+    alignItems: "center",
+    marginRight: 10,
+  },
+
+  newChatTitle: {
+    fontSize: 15,
+    fontWeight: "800",
+    color: "#2E7D32",
+    marginBottom: 2,
   },
 
   card: {
@@ -128,6 +185,18 @@ const styles = StyleSheet.create({
     elevation: 2,
   },
 
+  /* ===== CHAT ĐANG CHỌN ===== */
+
+  selectedCard: {
+    backgroundColor: "#E8F5E9",
+    borderWidth: 2,
+    borderColor: "#2E7D32",
+    elevation: 6,
+    shadowColor: "#2E7D32",
+    shadowOpacity: 0.15,
+    shadowRadius: 12,
+  },
+
   avatar: {
     width: 38,
     height: 38,
@@ -138,6 +207,10 @@ const styles = StyleSheet.create({
     marginRight: 10,
   },
 
+  selectedAvatar: {
+    backgroundColor: "#2E7D32",
+  },
+
   row: {
     flexDirection: "row",
     alignItems: "center",
@@ -145,10 +218,14 @@ const styles = StyleSheet.create({
   },
 
   name: {
+    flex: 1,
     fontSize: 14,
     fontWeight: "800",
     color: "#1B1B1B",
-    flex: 1,
+  },
+
+  selectedName: {
+    color: "#2E7D32",
   },
 
   badge: {
@@ -157,6 +234,10 @@ const styles = StyleSheet.create({
     paddingVertical: 2,
     borderRadius: 6,
     marginLeft: 6,
+  },
+
+  selectedBadge: {
+    backgroundColor: "#1B5E20",
   },
 
   badgeText: {
@@ -168,6 +249,10 @@ const styles = StyleSheet.create({
   preview: {
     fontSize: 12,
     color: "#666",
+  },
+
+  selectedPreview: {
+    color: "#2E7D32",
   },
 
   deleteBtn: {

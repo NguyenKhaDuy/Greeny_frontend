@@ -45,15 +45,21 @@ const slides = [
 
 
 export default function IntroScreen({ navigation }) {
-  const onDone = async () => {
-    await AsyncStorage.setItem("hasSeenIntro", "true");
-    navigation.replace("Login");
-  };
+ const onDone = async () => {
+   await AsyncStorage.setItem("hasSeenIntro", "true");
+   navigation.reset({
+     index: 0,
+     routes: [{ name: "Login" }],
+   });
+ };
 
-  const onSkip = async () => {
-    await AsyncStorage.setItem("hasSeenIntro", "true");
-    navigation.replace("Login");
-  };
+ const onSkip = async () => {
+   await AsyncStorage.setItem("hasSeenIntro", "true");
+   navigation.reset({
+     index: 0,
+     routes: [{ name: "Login" }],
+   });
+ };
 
   const renderItem = ({ item }) => {
     const bgImage = bgPlants[item.key];

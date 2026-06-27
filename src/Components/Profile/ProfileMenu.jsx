@@ -19,11 +19,16 @@ export default function ProfileMenu({ user }) {
         title="Address"
         onPress={() => navigation.navigate("Address", { user })}
       />
-      <MenuItem icon="card-outline" title="Payment Method" />
+      <MenuItem
+        icon="lock-closed-outline"
+        title="Change password"
+        onPress={() => navigation.navigate("ChangePassword")}
+      />
+
       <MenuItem icon="notifications-outline" title="Notifications" />
       <MenuItem icon="shield-checkmark-outline" title="Privacy" />
 
-      <View style={{ marginTop: 20 }} />
+      {/* <View style={{ marginTop: 20 }} /> */}
 
       <MenuItem icon="help-circle-outline" title="Help Center" />
       <MenuItem icon="settings-outline" title="Settings" />

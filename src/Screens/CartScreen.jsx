@@ -18,6 +18,8 @@ export default function CartScreen() {
   const [cart, setCart] = useState(null);
   const [loading, setLoading] = useState(true);
 
+  const [orderCount, setOrderCount] = useState(0);
+
   const [toast, setToast] = useState({
     visible: false,
     message: "",
@@ -32,12 +34,7 @@ export default function CartScreen() {
     }, 2000);
   };
 
-  useFocusEffect(
-    useCallback(() => {
-      fetchCart();
-    }, []),
-  );
-
+  // ================= FETCH CART =================
   const fetchCart = async () => {
     try {
       setLoading(true);
@@ -61,6 +58,8 @@ export default function CartScreen() {
 
       setCartCount(normalizedItems.length || 0);
     } catch (err) {
+      console.log("CART ERROR:", err.message);
+
       setCart({
         items: [],
         subtotal: 0,
@@ -76,7 +75,33 @@ export default function CartScreen() {
     }
   };
 
-  // ✅ TOGGLE CHECKBOX
+  // ================= FETCH ORDERS COUNT =================
+  const fetchOrders = async () => {
+    try {
+      const token = await AsyncStorage.getItem("token");
+
+      const res = await axios.get("http://10.0.2.2:8080/api/user/orders", {
+        headers: {
+          Authorization: token ? `Bearer ${token}` : "",
+        },
+      });
+
+      const data = res.data || [];
+      setOrderCount(data.length);
+    } catch (err) {
+      console.log("ORDER COUNT ERROR:", err.message);
+    }
+  };
+
+  // ================= ONLY ONE useFocusEffect =================
+  useFocusEffect(
+    useCallback(() => {
+      fetchCart();
+      fetchOrders();
+    }, []),
+  );
+
+  // ================= CART ACTIONS =================
   const toggleItem = (id) => {
     setCart((prev) => ({
       ...prev,
@@ -86,9 +111,6 @@ export default function CartScreen() {
     }));
   };
 
-  // =========================
-  // ✅ UPDATE QUANTITY API
-  // =========================
   const updateQuantity = async (cartItemId, type, currentQty) => {
     try {
       const token = await AsyncStorage.getItem("token");
@@ -119,9 +141,6 @@ export default function CartScreen() {
     }
   };
 
-  // =========================
-  // DELETE ITEM
-  // =========================
   const deleteItem = async (cartItemId) => {
     try {
       const token = await AsyncStorage.getItem("token");
@@ -145,9 +164,6 @@ export default function CartScreen() {
     }
   };
 
-  // =========================
-  // CLEAR ALL
-  // =========================
   const clearAllCart = async () => {
     try {
       const token = await AsyncStorage.getItem("token");
@@ -167,9 +183,7 @@ export default function CartScreen() {
     }
   };
 
-  // =========================
-  // CALC
-  // =========================
+  // ================= CALCULATIONS =================
   const checkedItems = useMemo(
     () => cart?.items?.filter((i) => i.checked) || [],
     [cart?.items],
@@ -190,7 +204,7 @@ export default function CartScreen() {
     );
   }, [checkedItems]);
 
-  // =========================
+  // ================= LOADING =================
   if (loading || !cart) {
     return (
       <SafeAreaView style={{ flex: 1, justifyContent: "center" }}>
@@ -199,21 +213,19 @@ export default function CartScreen() {
     );
   }
 
+  // ================= EMPTY CART =================
   return (
     <SafeAreaView style={{ flex: 1, backgroundColor: "#F5F7F6" }}>
       <CartHeader
         cart={cart.items}
         navigation={navigation}
         onClearAll={clearAllCart}
+        orderCount={orderCount}
       />
 
       {cart.items.length === 0 ? (
         <View
-          style={{
-            flex: 1,
-            justifyContent: "center",
-            alignItems: "center",
-          }}
+          style={{ flex: 1, justifyContent: "center", alignItems: "center" }}
         >
           <Text>Cart is empty</Text>
         </View>
@@ -221,10 +233,7 @@ export default function CartScreen() {
         <FlatList
           data={cart.items}
           keyExtractor={(i) => String(i.cartItemId)}
-          contentContainerStyle={{
-            padding: 16,
-            paddingBottom: 140,
-          }}
+          contentContainerStyle={{ padding: 16, paddingBottom: 140 }}
           renderItem={({ item }) => (
             <CartItem
               item={{
@@ -247,7 +256,11 @@ export default function CartScreen() {
             />
           )}
           ListFooterComponent={() => (
-            <OrderSummary subtotal={subtotal} itemCount={itemCount} />
+            <OrderSummary
+              subtotal={subtotal}
+              itemCount={itemCount}
+              checkedItems={checkedItems}
+            />
           )}
         />
       )}
