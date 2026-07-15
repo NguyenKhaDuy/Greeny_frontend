@@ -1,29 +1,25 @@
 import React, { useState } from "react";
 import { View, Text, TextInput, TouchableOpacity } from "react-native";
 
-export default function PriceFilter({ data = [], onFilter }) {
+export default function PriceFilter({ onFilter }) {
   const [minPrice, setMinPrice] = useState("");
   const [maxPrice, setMaxPrice] = useState("");
 
-  const handleFilter = () => {
-    const min = minPrice === "" ? 0 : Number(minPrice);
-    const max = maxPrice === "" ? Number.MAX_SAFE_INTEGER : Number(maxPrice);
-
-    const result = data.filter((item) => {
-      // 👉 CHỌN GIÁ ĐẠI DIỆN
-      // bạn có thể đổi sang maxPrice hoặc (min+max)/2 nếu muốn
-      const price = item.minPrice;
-
-      return price >= min && price <= max;
+  const handleApply = () => {
+    onFilter({
+      minPrice: minPrice === "" ? null : Number(minPrice),
+      maxPrice: maxPrice === "" ? null : Number(maxPrice),
     });
-
-    onFilter && onFilter(result);
   };
 
-  const resetFilter = () => {
+  const handleReset = () => {
     setMinPrice("");
     setMaxPrice("");
-    onFilter && onFilter(data);
+
+    onFilter({
+      minPrice: null,
+      maxPrice: null,
+    });
   };
 
   return (
@@ -72,7 +68,7 @@ export default function PriceFilter({ data = [], onFilter }) {
 
       <View style={{ flexDirection: "row", marginTop: 10, gap: 10 }}>
         <TouchableOpacity
-          onPress={handleFilter}
+          onPress={handleApply}
           style={{
             flex: 1,
             backgroundColor: "#2E7D32",
@@ -85,10 +81,10 @@ export default function PriceFilter({ data = [], onFilter }) {
         </TouchableOpacity>
 
         <TouchableOpacity
-          onPress={resetFilter}
+          onPress={handleReset}
           style={{
             flex: 1,
-            backgroundColor: "#999",
+            backgroundColor: "#888",
             padding: 10,
             borderRadius: 8,
             alignItems: "center",

@@ -36,8 +36,10 @@ export default function LoginForm({ navigation }) {
       }
 
       console.log("LOGIN SUCCESS:", data);
-
-      await AsyncStorage.setItem("token", data.token);
+      await AsyncStorage.multiSet([
+        ["token", data.token],
+        ["user", JSON.stringify(data)],
+      ]);
       setHasToken(true);
       navigation.navigate("MainApp");
     } catch (err) {

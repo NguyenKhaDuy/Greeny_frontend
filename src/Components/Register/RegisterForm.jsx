@@ -10,8 +10,9 @@ export default function RegisterForm({ navigation }) {
   const [email, setEmail] = useState("");
   const [phone, setPhone] = useState("");
   const [password, setPassword] = useState("");
-  const [fullname, setFullname] = useState("");
+  const [fullName, setFullName] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
+  const [loading, setLoading] = useState(false);
 
   const [dialog, setDialog] = useState({
     visible: false,
@@ -34,7 +35,7 @@ export default function RegisterForm({ navigation }) {
   };
 
   const handleRegister = async () => {
-    if (!fullname || !email || !phone || !password || !confirmPassword) {
+    if (!fullName || !email || !phone || !password || !confirmPassword) {
       showMessage("Thông báo", "Vui lòng nhập đầy đủ thông tin.", "info");
       return;
     }
@@ -45,12 +46,14 @@ export default function RegisterForm({ navigation }) {
     }
 
     try {
+      setLoading(true);
+
       const response = await axios.post(
         "http://10.0.2.2:8080/api/auth/register",
         {
           email,
           password,
-          fullname,
+          fullName,
           title: "Customer",
           phone,
           avatar: "",
@@ -71,6 +74,8 @@ export default function RegisterForm({ navigation }) {
         error.response?.data?.message || "Có lỗi xảy ra.",
         "error",
       );
+    } finally {
+      setLoading(false);
     }
   };
 
@@ -79,8 +84,8 @@ export default function RegisterForm({ navigation }) {
       <View style={styles.form}>
         <RegisterInput
           placeholder="Full name"
-          value={fullname}
-          onChangeText={setFullname}
+          value={fullName}
+          onChangeText={setFullName}
           keyboardType="full-name"
           autoCapitalize="none"
         />
@@ -114,7 +119,11 @@ export default function RegisterForm({ navigation }) {
           secureTextEntry
         />
 
-        <RegisterButton title="Register" onPress={handleRegister} />
+        <RegisterButton
+          title="Register"
+          loading={loading}
+          onPress={handleRegister}
+        />
 
         <View style={styles.footer}>
           <Text style={{ color: "#444" }}>Already have an account?</Text>
