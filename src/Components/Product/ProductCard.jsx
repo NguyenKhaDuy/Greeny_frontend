@@ -1,21 +1,29 @@
 import React from "react";
 import { View, Text, Image, Pressable, StyleSheet } from "react-native";
+import { Ionicons } from "@expo/vector-icons";
 
 export default function ProductCard({ item, onPress }) {
-  const imageSource = item.imageUrl
-    ? {
-        uri: item.imageUrl.startsWith("data:image")
-          ? item.imageUrl
-          : `data:image/jpeg;base64,${item.imageUrl}`,
-      }
-    : {
-        uri: "https://via.placeholder.com/300x300.png?text=No+Image",
-      };
 
   return (
     <Pressable style={styles.card} onPress={onPress}>
       {/* IMAGE */}
-      <Image source={imageSource} style={styles.image} />
+      <View style={styles.imageContainer}>
+        {item.imageUrl ? (
+          <Image
+            source={{
+              uri: item.imageUrl.startsWith("data:image")
+                ? item.imageUrl
+                : `data:image/jpeg;base64,${item.imageUrl}`,
+            }}
+            style={styles.image}
+          />
+        ) : (
+          <View style={styles.noImage}>
+            <Ionicons name="leaf-outline" size={48} color="#2E7D32" />
+            <Text style={styles.noImageText}>No Image</Text>
+          </View>
+        )}
+      </View>
 
       {/* CONTENT */}
       <View style={styles.content}>
@@ -54,8 +62,9 @@ export default function ProductCard({ item, onPress }) {
 
 const styles = StyleSheet.create({
   card: {
-    flex: 1,
-    margin: 8,
+    width: "47%",
+    marginBottom: 16,
+
     borderRadius: 20,
     backgroundColor: "#fff",
     overflow: "hidden",
@@ -67,10 +76,30 @@ const styles = StyleSheet.create({
     elevation: 4,
   },
 
-  image: {
+  imageContainer: {
     width: "100%",
     height: 160,
-    backgroundColor: "#f2f2f2",
+    backgroundColor: "#F7F7F7",
+    justifyContent: "center",
+    alignItems: "center",
+  },
+
+  image: {
+    width: "100%",
+    height: "100%",
+    resizeMode: "cover",
+  },
+
+  noImage: {
+    flex: 1,
+    justifyContent: "center",
+    alignItems: "center",
+  },
+
+  noImageText: {
+    marginTop: 8,
+    fontSize: 12,
+    color: "#999",
   },
 
   content: {

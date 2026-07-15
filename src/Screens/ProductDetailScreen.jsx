@@ -27,7 +27,7 @@ export default function ProductDetailScreen() {
   const navigation = useNavigation();
   const route = useRoute();
   const { plantId } = route.params;
-
+  const [careProfile, setCareProfile] = useState(null);
   const [product, setProduct] = useState(null);
   const [loading, setLoading] = useState(true);
 
@@ -57,6 +57,32 @@ export default function ProductDetailScreen() {
     fetchDetail();
   }, [plantId]);
 
+  const fetchCareProfile = async (title) => {
+    try {
+      const token = await AsyncStorage.getItem("token");
+
+      const res = await axios.get(
+        "http://10.0.2.2:8080/api/user/care-profiles",
+        {
+          params: {
+            plant: title,
+          },
+          headers: {
+            Authorization: token ? `Bearer ${token}` : "",
+          },
+        },
+      );
+
+      if (res.data && res.data.length > 0) {
+        setCareProfile(res.data[0]);
+      } else {
+        setCareProfile(null);
+      }
+    } catch (err) {
+      console.log("CARE PROFILE ERROR:", err.response?.data || err.message);
+    }
+  };
+
   const fetchDetail = async () => {
     try {
       setLoading(true);
@@ -81,6 +107,8 @@ export default function ProductDetailScreen() {
       if (normalizedVariants.length > 0) {
         setSelectedVariant(normalizedVariants[0]);
       }
+
+      await fetchCareProfile(data.title);
     } catch (e) {
       console.log("FETCH ERROR:", e.message);
     } finally {
@@ -128,7 +156,7 @@ export default function ProductDetailScreen() {
     );
   }
 
-  const image = product.imageUrl || DEFAULT_IMAGE;
+  const image = selectedVariant?.imageUrl || product.imageUrl || DEFAULT_IMAGE;
 
   const price =
     selectedVariant?.effectivePrice ||
@@ -141,7 +169,11 @@ export default function ProductDetailScreen() {
       <ScrollView showsVerticalScrollIndicator={false}>
         {/* HERO */}
         <View style={styles.hero}>
-          <Image source={{ uri: image }} style={styles.heroImage} />
+          <Image
+            key={selectedVariant?.variantId}
+            source={{ uri: image }}
+            style={styles.heroImage}
+          />
 
           <View style={styles.topBar}>
             <Pressable
@@ -163,10 +195,64 @@ export default function ProductDetailScreen() {
 
           <View style={styles.rowBetween}>
             <Text style={styles.price}>{price.toLocaleString()} ₫</Text>
-            <Text style={styles.stock}>Stock: {product.totalStock}</Text>
+            <Text style={styles.stock}>
+              Stock: {selectedVariant?.quantity ?? 0}
+            </Text>
           </View>
 
           <Text style={styles.desc}>{product.description}</Text>
+
+          {careProfile && (
+            <>
+              <Text style={styles.sectionTitle}>Plant Care</Text>
+
+              <View style={styles.careCard}>
+                <View style={styles.careItem}>
+                  <Ionicons name="sunny-outline" size={20} color="#F9A825" />
+                  <View style={{ flex: 1 }}>
+                    <Text style={styles.careLabel}>Light</Text>
+                    <Text style={styles.careValue}>
+                      {careProfile.lightRequirement}
+                    </Text>
+                  </View>
+                </View>
+
+                <View style={styles.careItem}>
+                  <Ionicons name="water-outline" size={20} color="#2196F3" />
+                  <View style={{ flex: 1 }}>
+                    <Text style={styles.careLabel}>Watering</Text>
+                    <Text style={styles.careValue}>
+                      {careProfile.wateringFrequency}
+                    </Text>
+                  </View>
+                </View>
+
+                <View style={styles.careItem}>
+                  <Ionicons name="leaf-outline" size={20} color="#2E7D32" />
+                  <View style={{ flex: 1 }}>
+                    <Text style={styles.careLabel}>Humidity</Text>
+                    <Text style={styles.careValue}>
+                      {careProfile.humidityRequirement}
+                    </Text>
+                  </View>
+                </View>
+
+                <View style={styles.careItem}>
+                  <Ionicons
+                    name="information-circle-outline"
+                    size={20}
+                    color="#666"
+                  />
+                  <View style={{ flex: 1 }}>
+                    <Text style={styles.careLabel}>Instructions</Text>
+                    <Text style={styles.careValue}>
+                      {careProfile.careInstruction}
+                    </Text>
+                  </View>
+                </View>
+              </View>
+            </>
+          )}
 
           {/* VARIANTS */}
           <Text style={styles.sectionTitle}>Variants</Text>
@@ -189,10 +275,40 @@ export default function ProductDetailScreen() {
                     />
                   )}
 
-                  <Text style={styles.variantName}>{v.name}</Text>
+                  <View style={{ flex: 1 }}>
+                    <Text style={styles.variantName}>{v.name}</Text>
+
+                    <Text
+                      style={{
+                        color: "#2E7D32",
+                        fontWeight: "700",
+                        marginTop: 4,
+                      }}
+                    >
+                      {(v.effectivePrice ?? v.price).toLocaleString()} ₫
+                    </Text>
+
+                    <Text
+                      style={{
+                        color: "#666",
+                        fontSize: 12,
+                      }}
+                    >
+                      Stock: {v.quantity}
+                    </Text>
+                  </View>
                 </View>
 
-                <Text style={styles.variantSku}>{v.sku}</Text>
+                <Image
+                  source={{
+                    uri: v.imageUrl || product.imageUrl || DEFAULT_IMAGE,
+                  }}
+                  style={{
+                    width: 60,
+                    height: 60,
+                    borderRadius: 10,
+                  }}
+                />
               </Pressable>
             );
           })}
@@ -389,5 +505,31 @@ const styles = StyleSheet.create({
     color: "#fff",
     marginLeft: 6,
     fontWeight: "600",
+  },
+
+  careCard: {
+    marginTop: 12,
+    backgroundColor: "#fff",
+    borderRadius: 16,
+    padding: 16,
+  },
+
+  careItem: {
+    flexDirection: "row",
+    alignItems: "flex-start",
+    marginBottom: 16,
+  },
+
+  careLabel: {
+    fontWeight: "700",
+    color: "#222",
+    marginBottom: 4,
+    marginLeft: 10,
+  },
+
+  careValue: {
+    color: "#666",
+    lineHeight: 20,
+    marginLeft: 10,
   },
 });

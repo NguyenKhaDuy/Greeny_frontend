@@ -1,36 +1,34 @@
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import { View, TextInput, StyleSheet } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
 
-export default function SearchBar({ data = [], onSearch }) {
-  const [text, setText] = useState("");
+export default function SearchBar({ value = "", onSearch }) {
+  const [text, setText] = useState(value);
 
-  const handleSearch = (value) => {
+  useEffect(() => {
     setText(value);
+  }, [value]);
 
-    if (!value || value.trim() === "") {
-      onSearch && onSearch(data);
-      return;
-    }
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      onSearch && onSearch(text.trim());
+    }, 500); // debounce 500ms
 
-    const keyword = value.toLowerCase().trim();
-
-    const result = data.filter((item) =>
-      item.title?.toLowerCase().includes(keyword),
-    );
-
-    onSearch && onSearch(result);
-  };
+    return () => clearTimeout(timer);
+  }, [text]);
 
   return (
     <View style={styles.box}>
-      <Ionicons name="search" size={18} color="#888" />
+      <Ionicons name="search" size={20} color="#777" />
+
       <TextInput
         value={text}
-        onChangeText={handleSearch}
-        placeholder="Search vegetables, fruits..."
+        onChangeText={setText}
+        placeholder="Search plants..."
         placeholderTextColor="#999"
         style={styles.input}
+        returnKeyType="search"
+        clearButtonMode="while-editing"
       />
     </View>
   );
@@ -42,14 +40,25 @@ const styles = StyleSheet.create({
     alignItems: "center",
     backgroundColor: "#fff",
     marginTop: 15,
-    paddingHorizontal: 12,
+    marginBottom: 10,
+    paddingHorizontal: 14,
     borderRadius: 14,
-    height: 46,
+    height: 50,
+
     elevation: 3,
+    shadowColor: "#000",
+    shadowOpacity: 0.08,
+    shadowRadius: 6,
+    shadowOffset: {
+      width: 0,
+      height: 2,
+    },
   },
 
   input: {
-    marginLeft: 8,
     flex: 1,
+    marginLeft: 10,
+    fontSize: 15,
+    color: "#222",
   },
 });

@@ -7,7 +7,7 @@ import axios from "axios";
 
 export default function HomeHeader() {
   const navigation = useNavigation();
-
+  const [user, setUser] = useState(null);
   const [count, setCount] = useState(0);
 
   const fetchNotifications = async () => {
@@ -40,10 +40,25 @@ export default function HomeHeader() {
     }, []),
   );
 
+  useEffect(() => {
+    const loadUser = async () => {
+      try {
+        const userData = await AsyncStorage.getItem("user");
+        if (userData) {
+          setUser(JSON.parse(userData));
+        }
+      } catch (e) {
+        console.log(e);
+      }
+    };
+
+    loadUser();
+  }, []);
+
   return (
     <View style={styles.header}>
       <View>
-        <Text style={styles.hello}>Hello 👋</Text>
+        <Text style={styles.hello}>Hello, {user?.fullName || "there"}!</Text>
         <Text style={styles.title}>Welcome Back</Text>
       </View>
 
