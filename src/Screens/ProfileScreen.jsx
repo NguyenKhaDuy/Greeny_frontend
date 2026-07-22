@@ -5,7 +5,6 @@ import axios from "axios";
 import { useFocusEffect } from "@react-navigation/native";
 
 import ProfileHeader from "../Components/Profile/ProfileHeader";
-import ProfileStats from "../Components/Profile/ProfileStats";
 import ProfileMenu from "../Components/Profile/ProfileMenu";
 import LogoutButton from "../Components/Profile/LogoutButton";
 
@@ -54,7 +53,6 @@ export default function ProfileScreen({ navigation }) {
       showsVerticalScrollIndicator={false}
     >
       <ProfileHeader user={user} />
-      <ProfileStats user={user} />
       <ProfileMenu user={user} />
       <LogoutButton navigation={navigation} />
     </ScrollView>

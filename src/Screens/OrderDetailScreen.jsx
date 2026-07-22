@@ -5,6 +5,7 @@ import {
   StyleSheet,
   ActivityIndicator,
   Text,
+  TouchableOpacity,
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import AsyncStorage from "@react-native-async-storage/async-storage";
@@ -163,6 +164,33 @@ export default function OrderDetailScreen({ navigation, route }) {
           navigation={navigation}
           onCancelled={fetchOrderDetail}
         />
+
+        {order.status === 4 && (
+          <TouchableOpacity
+            style={{
+              marginHorizontal: 12,
+              marginTop: 10,
+              backgroundColor: "#2E7D32",
+              padding: 14,
+              borderRadius: 10,
+              alignItems: "center",
+            }}
+            onPress={() =>
+              navigation.navigate("Review", {
+                order: order,
+              })
+            }
+          >
+            <Text
+              style={{
+                color: "#fff",
+                fontWeight: "700",
+              }}
+            >
+              Đánh giá đơn hàng
+            </Text>
+          </TouchableOpacity>
+        )}
 
         <View style={{ height: 30 }} />
       </ScrollView>
