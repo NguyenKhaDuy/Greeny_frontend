@@ -22,7 +22,7 @@ import AddAddressScreen from "./src/Screens/AddAddressScreen";
 import ChangePasswordScreen from "./src/Screens/ChangePasswordScreen";
 import ArticleDetailScreen from "./src/Screens/ArticleDetailScreen";
 import ArticleScreen from "./src/Screens/ArticleScreen";
-
+import ReviewScreen from "./src/Screens/ReviewScreen";
 import AuthContext from "./src/Contexts/AuthContext ";
 import { CartProvider } from "./src/Contexts/CartContext";
 
@@ -107,6 +107,8 @@ export default function App() {
               component={ArticleDetailScreen}
               options={{ headerShown: false }}
             />
+
+            <Stack.Screen name="Review" component={ReviewScreen} />
             <Stack.Screen name="Article" component={ArticleScreen} />
           </Stack.Navigator>
         </NavigationContainer>

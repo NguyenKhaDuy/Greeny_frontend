@@ -64,10 +64,24 @@ export default function ProductReview({ reviews = [] }) {
               {/* COMMENT */}
               <Text style={styles.comment}>{r.comment || r.title}</Text>
 
-              {/* SINGLE IMAGE */}
-              {reviewImage && (
-                <Image source={reviewImage} style={styles.reviewImage} />
-              )}
+              {/* REVIEW IMAGES */}
+              {r.images &&
+                (Array.isArray(r.images) ? (
+                  <View style={styles.imageContainer}>
+                    {r.images.map((img, index) => (
+                      <Image
+                        key={index}
+                        source={getImageSource(img)}
+                        style={styles.reviewImage}
+                      />
+                    ))}
+                  </View>
+                ) : (
+                  <Image
+                    source={getImageSource(r.images)}
+                    style={styles.reviewImage}
+                  />
+                ))}
             </View>
           </View>
         );
@@ -76,7 +90,6 @@ export default function ProductReview({ reviews = [] }) {
   );
 }
 
-/* ================= STYLE ================= */
 const styles = StyleSheet.create({
   container: {
     marginTop: 20,
@@ -133,5 +146,18 @@ const styles = StyleSheet.create({
     height: 120,
     borderRadius: 12,
     marginTop: 8,
+  },
+  imageContainer: {
+    flexDirection: "row",
+    flexWrap: "wrap",
+    marginTop: 8,
+  },
+
+  reviewImage: {
+    width: 90,
+    height: 90,
+    borderRadius: 10,
+    marginRight: 8,
+    marginBottom: 8,
   },
 });
